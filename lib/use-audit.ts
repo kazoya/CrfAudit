@@ -27,9 +27,23 @@ export function useAuditResults() {
     setReady(true);
   }, []);
 
+  const persist = useCallback((next: AuditMap) => {
+    setMap(next);
+    window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(next));
+  }, []);
+
   const setStatus = useCallback((id: string, status: AuditStatus) => {
     setMap((prev) => {
       const next = { ...prev, [id]: status };
+      window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const setManyStatus = useCallback((ids: string[], status: AuditStatus) => {
+    setMap((prev) => {
+      const next = { ...prev };
+      for (const id of ids) next[id] = status;
       window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(next));
       return next;
     });
@@ -41,13 +55,8 @@ export function useAuditResults() {
     window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(cleared));
   }, []);
 
-  const persist = useCallback((next: AuditMap) => {
-    setMap(next);
-    window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(next));
-  }, []);
-
   return useMemo(
-    () => ({ map, setStatus, reset, ready, persist }),
-    [map, setStatus, reset, ready, persist],
+    () => ({ map, setStatus, setManyStatus, reset, ready, persist }),
+    [map, setStatus, setManyStatus, reset, ready, persist],
   );
 }

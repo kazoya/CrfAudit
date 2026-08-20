@@ -43,7 +43,7 @@ export function AuditBoard({
   controls: CrfControl[];
   title?: string;
 }) {
-  const { map, setStatus, ready } = useAuditResults();
+  const { map, setStatus, setManyStatus, ready } = useAuditResults();
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(controls[0]?.id ?? null);
   const [clFilter, setClFilter] = useState<string>("all");
@@ -63,6 +63,17 @@ export function AuditBoard({
   }, [controls, q, clFilter]);
 
   const groups = useMemo(() => groupBySubdomain(filtered), [filtered]);
+
+  function bulkMark(status: AuditStatus) {
+    const ids = filtered.map((c) => c.id);
+    if (!ids.length) return;
+    const label = statusLabel[status];
+    const ok = window.confirm(
+      `وسم ${ids.length} ضابطاً معروضاً كـ «${label}»؟\n\nملاحظة: إن كنت داخل مجال واحد فقط، لن يتغيّر باقي المنصة — النسبة الكلية تعتمد على كل الـ 215 ضابطاً.`,
+    );
+    if (!ok) return;
+    setManyStatus(ids, status);
+  }
 
   return (
     <div className="space-y-4">
@@ -93,6 +104,38 @@ export function AuditBoard({
             </Button>
           ))}
         </div>
+      </div>
+      <div className="flex flex-wrap gap-2 rounded-xl border bg-muted/30 p-3">
+        <p className="w-full text-[11px] text-muted-foreground">
+          وسم جماعي للضوابط المعروضة الآن ({filtered.length}
+          {controls.length < 215 ? ` من أصل ${controls.length} في هذه الصفحة` : ""} — الكلي 215):
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          className="cursor-pointer"
+          onClick={() => bulkMark("Implemented")}
+        >
+          الكل المعروض مطبّق
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="cursor-pointer"
+          onClick={() => bulkMark("Pending")}
+        >
+          إعادة المعروض لمعلّق
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="cursor-pointer"
+          onClick={() => bulkMark("N/A")}
+        >
+          المعروض غير منطبق
+        </Button>
       </div>
       <p className="text-xs text-muted-foreground">
         {filtered.length} ضابطاً معروضاً من أصل {controls.length}

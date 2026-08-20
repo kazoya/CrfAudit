@@ -31,7 +31,7 @@ export default async function AuditDomainPage({ params }: Props) {
       <PageHeader
         eyebrow={meta.en}
         title={meta.ar}
-        description={`${controls.length} ضابطاً ضمن هذا المجال — افتح أي بند لرؤية طرق الحل والأدلة.`}
+        description={`${controls.length} ضابطاً ضمن هذا المجال فقط (من أصل 215) — نسبة المجال مستقلة عن النسبة الكلية.`}
       />
       <AuditBoard controls={controls} />
     </div>
