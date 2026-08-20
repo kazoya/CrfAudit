@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
+import { EvidenceUploader } from "@/components/audit/evidence-uploader";
+import { LiveScoreBar } from "@/components/audit/live-score-bar";
 import { HumanInTheLoop } from "@/components/shared/human-loop";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +11,10 @@ import { Input } from "@/components/ui/input";
 import {
   type AuditStatus,
   type CrfControl,
+  clWeight,
+  controlPercent,
+  controlShareOfTotal,
+  earnedPoints,
   groupBySubdomain,
 } from "@/lib/crf";
 import { useAuditResults } from "@/lib/use-audit";
@@ -19,8 +25,8 @@ const statuses: AuditStatus[] = ["Pending", "Implemented", "Not Implemented", "N
 const statusLabel: Record<AuditStatus, string> = {
   Pending: "قيد المراجعة",
   Implemented: "مطبّق",
-  "Not Implemented": "غير مطبّق",
-  "N/A": "غير منطبق",
+  "Not Implemented": "غير مطبّق / لا يمكن تطبيقه الآن",
+  "N/A": "غير منطبق (N/A)",
 };
 
 const statusClass: Record<AuditStatus, string> = {
@@ -61,7 +67,8 @@ export function AuditBoard({
   return (
     <div className="space-y-4">
       {title ? <h2 className="font-heading text-lg font-semibold">{title}</h2> : null}
-      <HumanInTheLoop />
+      <LiveScoreBar map={map} ready={ready} />
+      <HumanInTheLoop note="وسم مطبّق أو غير منطبق يغيّر النسبة فوراً حسب وزن CL. رفع الدليل لا يغيّر النسبة وحده — الحالة هي ما يُحسب." />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-2.5 right-3 size-4 text-muted-foreground" />
@@ -105,6 +112,10 @@ export function AuditBoard({
               {g.items.map((c) => {
                 const open = openId === c.id;
                 const status = map[c.id] ?? "Pending";
+                const w = clWeight(c.cl);
+                const earned = earnedPoints(status, c.cl);
+                const pct = controlPercent(status, c.cl);
+                const share = controlShareOfTotal(c.cl);
                 return (
                   <li key={c.id} className="rounded-xl border border-border/80 bg-background/60">
                     <button
@@ -118,7 +129,7 @@ export function AuditBoard({
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
                           <Badge variant="outline" className="text-[10px]">
-                            {c.cl}
+                            {c.cl} · وزن {w}
                           </Badge>
                           <span
                             className={cn(
@@ -127,6 +138,9 @@ export function AuditBoard({
                             )}
                           >
                             {statusLabel[status]}
+                          </span>
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary tabular">
+                            {earned}/{w} · {pct}% · حصة {share}%
                           </span>
                         </span>
                         <span className="mt-1 block text-sm leading-7">{c.requirement}</span>
@@ -175,7 +189,9 @@ export function AuditBoard({
                           </p>
                         </div>
                         <div>
-                          <p className="mb-2 text-xs font-medium">نتيجة التدقيق (محلية على جهازك)</p>
+                          <p className="mb-2 text-xs font-medium">
+                            حالة الضابط — تُحدَّث النسبة فوراً حسب وزن {c.cl}
+                          </p>
                           <div className="flex flex-wrap gap-2">
                             {statuses.map((s) => (
                               <Button
@@ -190,7 +206,12 @@ export function AuditBoard({
                               </Button>
                             ))}
                           </div>
+                          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+                            مطبّق أو غير منطبق = {w} نقطة · غير مطبّق أو معلّق = 0 · حصة هذا الضابط من
+                            الكلي ≈ {share}%
+                          </p>
                         </div>
+                        <EvidenceUploader controlId={c.id} />
                       </div>
                     ) : null}
                   </li>

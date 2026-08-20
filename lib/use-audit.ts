@@ -14,7 +14,9 @@ export function useAuditResults() {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(AUDIT_STORAGE_KEY);
+      const raw =
+        window.localStorage.getItem(AUDIT_STORAGE_KEY) ||
+        window.localStorage.getItem("crf-audit-results-v1");
       if (raw) {
         const parsed = JSON.parse(raw) as AuditMap;
         setMap({ ...emptyAuditMap(), ...parsed });
@@ -25,22 +27,24 @@ export function useAuditResults() {
     setReady(true);
   }, []);
 
+  const setStatus = useCallback((id: string, status: AuditStatus) => {
+    setMap((prev) => {
+      const next = { ...prev, [id]: status };
+      window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const reset = useCallback(() => {
+    const cleared = emptyAuditMap();
+    setMap(cleared);
+    window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(cleared));
+  }, []);
+
   const persist = useCallback((next: AuditMap) => {
     setMap(next);
     window.localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(next));
   }, []);
-
-  const setStatus = useCallback(
-    (id: string, status: AuditStatus) => {
-      persist({ ...map, [id]: status });
-    },
-    [map, persist],
-  );
-
-  const reset = useCallback(() => {
-    const cleared = emptyAuditMap();
-    persist(cleared);
-  }, [persist]);
 
   return useMemo(
     () => ({ map, setStatus, reset, ready, persist }),

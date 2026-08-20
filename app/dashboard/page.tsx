@@ -12,7 +12,8 @@ import {
 import { PageHeader } from "@/components/shared/page-header";
 import { HumanInTheLoop } from "@/components/shared/human-loop";
 import { HonestyNote } from "@/components/shared/demo-badge";
-import { domainScores, scoreAudit } from "@/lib/crf";
+import { LiveScoreBar } from "@/components/audit/live-score-bar";
+import { CL_WEIGHTS, domainScores, scoreAudit } from "@/lib/crf";
 import { useAuditResults } from "@/lib/use-audit";
 
 export default function DashboardPage() {
@@ -22,7 +23,10 @@ export default function DashboardPage() {
   const chartData = domains.map((d) => ({
     name: d.ar.replace("إدارة ", "").replace("الأمن ", ""),
     compliance: d.compliance,
-    pending: d.pending,
+  }));
+  const clChart = score.byCl.map((b) => ({
+    name: b.cl,
+    compliance: b.percent,
   }));
 
   return (
@@ -30,30 +34,55 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="Executive Dashboard"
         title="لوحة قيادة الامتثال CRF"
-        description="نظرة لمدير الأمن: أين الفجوة، وأي مجال يُغلق أولاً، وكم ضابطاً ما زال معلّقاً."
+        description="نسبة إنتاج موزّعة على كل ضابط حسب CL — للمستثمر ولجنة الامتثال."
       />
+      <LiveScoreBar map={map} ready={ready} />
       <HonestyNote>
         {ready
-          ? `الامتثال الحالي ${score.compliance}% على أساس إجاباتك المحلية.`
+          ? `الامتثال الموزون ${score.compliance}% · ${score.formulaAr}`
           : "تحميل…"}
       </HonestyNote>
       <HumanInTheLoop />
       <div className="grid gap-3 sm:grid-cols-3">
-        <Kpi title="نسبة الامتثال" value={`${score.compliance}%`} />
-        <Kpi title="ضوابط مطبّقة" value={String(score.implemented)} />
-        <Kpi title="معلّقة للمراجعة" value={String(score.pending)} />
+        <Kpi title="النسبة الموزّعة" value={`${score.compliance}%`} />
+        <Kpi title="نقاط مكتسبة" value={`${score.earnedPoints}/${score.maxPoints}`} />
+        <Kpi title="معلّقة (وزنها في المقام)" value={String(score.pending)} />
       </div>
-      <div className="h-72 rounded-2xl border bg-card p-4">
-        <p className="mb-3 text-sm font-medium">امتثال حسب المجال</p>
-        <ResponsiveContainer width="100%" height="90%">
-          <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-            <Tooltip />
-            <Bar dataKey="compliance" fill="#0284c7" radius={[6, 6, 0, 0]} name="امتثال %" />
-          </BarChart>
-        </ResponsiveContainer>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {score.byCl.map((b) => (
+          <div key={b.cl} className="rounded-2xl border bg-card p-4">
+            <p className="text-xs text-muted-foreground">
+              {b.cl} · وزن الوحدة {CL_WEIGHTS[b.cl]}
+            </p>
+            <p className="mt-1 font-heading text-3xl font-bold tabular">{b.percent}%</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="h-72 rounded-2xl border bg-card p-4">
+          <p className="mb-3 text-sm font-medium">امتثال حسب المجال</p>
+          <ResponsiveContainer width="100%" height="90%">
+            <BarChart data={chartData}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Bar dataKey="compliance" fill="#0284c7" radius={[6, 6, 0, 0]} name="%" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="h-72 rounded-2xl border bg-card p-4">
+          <p className="mb-3 text-sm font-medium">امتثال حسب CL</p>
+          <ResponsiveContainer width="100%" height="90%">
+            <BarChart data={clChart}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Bar dataKey="compliance" fill="#0e4d6b" radius={[6, 6, 0, 0]} name="%" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );

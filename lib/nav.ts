@@ -19,7 +19,9 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/audit", label: "استبيان Audit" },
       { href: "/company", label: "بيانات الشركة" },
-      { href: "/solutions", label: "طرق الحل والأدلة" },
+      { href: "/evidence", label: "رفع الأدلة والصيغ" },
+      { href: "/scoring", label: "آلية النسبة CL" },
+      { href: "/solutions", label: "طرق الحل" },
       { href: "/results", label: "نتيجة الامتثال" },
     ],
   },

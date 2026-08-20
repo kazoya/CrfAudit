@@ -34,7 +34,8 @@ export const siteConfig = {
   developer: {
     nameAr: "م. صهيب الصالح",
     phone: "962787523192",
-    prefill: "CRF Audit",
+    prefill:
+      "تواصل مع المطور — CRF Audit: أحتاج توضيحاً حول ضابط (مطبّق / لا يمكن تطبيقه / غير منطبق N/A) — ",
   },
 } as const;
 
