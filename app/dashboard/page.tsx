@@ -67,17 +67,16 @@ export default function DashboardPage() {
       />
       <LiveScoreBar map={map} ready={ready} />
 
-      {ready && score.pending > 0 && topDomain && topDomain.compliance >= 80 ? (
+      {ready && score.notImplemented > 40 && topDomain && topDomain.compliance >= 80 ? (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-7 text-amber-950">
           <p className="font-medium">توضيح مهم — ليست هناك نسبة خاطئة</p>
           <p className="mt-1">
             مجال «{topDomain.ar}» يظهر {topDomain.compliance}% لأنه يضم {topDomain.count} ضوابط فقط
             ({topDomain.earnedPoints}/{topDomain.maxPoints} نقطة). النسبة الكلية {score.compliance}% لأن
-            باقي المجالات ما زال فيها <strong>{score.pending}</strong> ضابطاً معلّقاً من أصل{" "}
-            {score.total}. وسم «مطبّق» داخل مجال واحد لا يعني أن كل المنصة مطبّقة.
+            هناك <strong>{score.notImplemented}</strong> ضابطاً غير مطبّق من أصل {score.total}.
           </p>
           <Link href="/audit/all" className="mt-2 inline-block text-copper underline-offset-4 hover:underline">
-            افتح كل الضوابط وأكمل الوسم ←
+            افتح كل الضوابط ←
           </Link>
         </div>
       ) : null}
@@ -91,7 +90,7 @@ export default function DashboardPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Kpi title="النسبة الكلية" value={`${score.compliance}%`} />
         <Kpi title="نقاط مكتسبة" value={`${score.earnedPoints}/${score.maxPoints}`} />
-        <Kpi title="ضوابط معلّقة" value={`${score.pending}/${score.total}`} />
+        <Kpi title="غير مطبّق" value={`${score.notImplemented}/${score.total}`} />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {score.byCl.map((b) => (
@@ -167,8 +166,8 @@ export default function DashboardPage() {
               <Progress value={d.compliance} className="mt-2" />
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 {d.earnedPoints}/{d.maxPoints} نقطة · {d.count} ضابط · حصته من مقام الكلي ≈{" "}
-                {shareOfTotal}% · يساهم الآن بـ ≈ {contrib} نقطة مئوية في النسبة الكلية · معلّق{" "}
-                {d.pending}
+                {shareOfTotal}% · يساهم الآن بـ ≈ {contrib} نقطة مئوية في الكلية · غير مطبّق{" "}
+                {d.notImplemented} · N/A {d.na}
               </p>
             </Link>
           );

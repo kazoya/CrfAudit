@@ -17,13 +17,13 @@ const items = [
     href: "/audit",
     label: "التدقيق",
     icon: ClipboardCheck,
-    match: (p: string) => p.startsWith("/audit"),
+    match: (p: string) => p.startsWith("/audit") && !p.startsWith("/auditor"),
   },
   {
-    href: "/dashboard",
-    label: "اللوحة",
+    href: "/auditor",
+    label: "المدقق",
     icon: Shield,
-    match: (p: string) => p.startsWith("/dashboard") || p.startsWith("/results"),
+    match: (p: string) => p.startsWith("/auditor"),
   },
   { href: "/contact", label: "تواصل", icon: MessageCircle, match: (p: string) => p === "/contact" },
 ];

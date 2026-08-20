@@ -18,7 +18,7 @@ export function LiveScoreBar({ map, ready }: { map: AuditMap; ready: boolean }) 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs text-muted-foreground">
-            النسبة الكلية · كل الـ {score.total} ضابطاً في المقام
+            النسبة الكلية · {score.total} ضابطاً · ثلاث حالات فقط
           </p>
           <p className="font-heading text-3xl font-bold tabular text-primary">{score.compliance}%</p>
           <p className="mt-1 font-mono text-[11px] text-muted-foreground" dir="ltr">
@@ -31,11 +31,7 @@ export function LiveScoreBar({ map, ready }: { map: AuditMap; ready: boolean }) 
       </div>
       <Progress value={score.compliance} />
       <p className="text-[11px] leading-5 text-muted-foreground">
-        مطبّق {score.implemented} · غير مطبّق {score.notImplemented} · N/A {score.na} ·{" "}
-        <span className="font-medium text-foreground">معلّق {score.pending}</span>
-        {score.pending > 0
-          ? ` — المعلّق يخفض النسبة الكلية لأن وزنه يبقى في المقام.`
-          : " — لا معلّق؛ النسبة تعكس الحالات المحسومة فقط."}
+        مطبّق {score.implemented} · غير مطبّق {score.notImplemented} · غير منطبق {score.na}
       </p>
       <div className="grid gap-2 sm:grid-cols-3">
         {score.byCl.map((b) => (
@@ -48,7 +44,7 @@ export function LiveScoreBar({ map, ready }: { map: AuditMap; ready: boolean }) 
             </div>
             <Progress value={b.percent} className="mt-1.5 h-1.5" />
             <p className="mt-1 text-[10px] text-muted-foreground">
-              {b.earnedPoints}/{b.maxPoints} نقطة · ضمن {b.count} ضابط
+              {b.earnedPoints}/{b.maxPoints} نقطة · {b.count} ضابط
             </p>
           </div>
         ))}

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { EvidenceUploader } from "@/components/audit/evidence-uploader";
 import { LiveScoreBar } from "@/components/audit/live-score-bar";
+import { SubmitToAuditorBar } from "@/components/audit/submit-to-auditor";
 import { HumanInTheLoop } from "@/components/shared/human-loop";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,21 +17,22 @@ import {
   controlShareOfTotal,
   earnedPoints,
   groupBySubdomain,
+  normalizeStatus,
 } from "@/lib/crf";
 import { useAuditResults } from "@/lib/use-audit";
+import { useReview } from "@/lib/review-context";
+import { canPreparerEdit } from "@/lib/review";
 import { cn } from "@/lib/utils";
 
-const statuses: AuditStatus[] = ["Pending", "Implemented", "Not Implemented", "N/A"];
+const statuses: AuditStatus[] = ["Implemented", "Not Implemented", "N/A"];
 
 const statusLabel: Record<AuditStatus, string> = {
-  Pending: "قيد المراجعة",
   Implemented: "مطبّق",
-  "Not Implemented": "غير مطبّق / لا يمكن تطبيقه الآن",
+  "Not Implemented": "غير مطبّق",
   "N/A": "غير منطبق (N/A)",
 };
 
 const statusClass: Record<AuditStatus, string> = {
-  Pending: "border-slate-300 bg-slate-50 text-slate-700",
   Implemented: "border-teal-300 bg-teal-50 text-teal-800",
   "Not Implemented": "border-rose-300 bg-rose-50 text-rose-800",
   "N/A": "border-amber-300 bg-amber-50 text-amber-900",
@@ -44,6 +46,8 @@ export function AuditBoard({
   title?: string;
 }) {
   const { map, setStatus, setManyStatus, ready } = useAuditResults();
+  const { pkg, role } = useReview();
+  const editable = role === "preparer" && canPreparerEdit(pkg?.status ?? "draft");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(controls[0]?.id ?? null);
   const [clFilter, setClFilter] = useState<string>("all");
@@ -65,12 +69,10 @@ export function AuditBoard({
   const groups = useMemo(() => groupBySubdomain(filtered), [filtered]);
 
   function bulkMark(status: AuditStatus) {
+    if (!editable) return;
     const ids = filtered.map((c) => c.id);
     if (!ids.length) return;
-    const label = statusLabel[status];
-    const ok = window.confirm(
-      `وسم ${ids.length} ضابطاً معروضاً كـ «${label}»؟\n\nملاحظة: إن كنت داخل مجال واحد فقط، لن يتغيّر باقي المنصة — النسبة الكلية تعتمد على كل الـ 215 ضابطاً.`,
-    );
+    const ok = window.confirm(`وسم ${ids.length} ضابطاً معروضاً كـ «${statusLabel[status]}»؟`);
     if (!ok) return;
     setManyStatus(ids, status);
   }
@@ -79,7 +81,13 @@ export function AuditBoard({
     <div className="space-y-4">
       {title ? <h2 className="font-heading text-lg font-semibold">{title}</h2> : null}
       <LiveScoreBar map={map} ready={ready} />
-      <HumanInTheLoop note="وسم مطبّق أو غير منطبق يغيّر النسبة فوراً حسب وزن CL. رفع الدليل لا يغيّر النسبة وحده — الحالة هي ما يُحسب." />
+      <SubmitToAuditorBar />
+      <HumanInTheLoop note="ثلاث حالات فقط: مطبّق · غير مطبّق · غير منطبق. بعد «أرسل للمدقق» تُجمَّد الحالات ويكتب المدقق الملاحظات والخطوات التالية." />
+      {!editable ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+          التعديل مقفل لهذه الجولة (الدور أو حالة الحزمة). بدّل إلى معدّ أو انتظر إعادة من المدقق.
+        </p>
+      ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-2.5 right-3 size-4 text-muted-foreground" />
@@ -105,42 +113,28 @@ export function AuditBoard({
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 rounded-xl border bg-muted/30 p-3">
-        <p className="w-full text-[11px] text-muted-foreground">
-          وسم جماعي للضوابط المعروضة الآن ({filtered.length}
-          {controls.length < 215 ? ` من أصل ${controls.length} في هذه الصفحة` : ""} — الكلي 215):
-        </p>
-        <Button
-          type="button"
-          size="sm"
-          className="cursor-pointer"
-          onClick={() => bulkMark("Implemented")}
-        >
-          الكل المعروض مطبّق
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="cursor-pointer"
-          onClick={() => bulkMark("Pending")}
-        >
-          إعادة المعروض لمعلّق
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="cursor-pointer"
-          onClick={() => bulkMark("N/A")}
-        >
-          المعروض غير منطبق
-        </Button>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {filtered.length} ضابطاً معروضاً من أصل {controls.length}
-        {!ready ? " · جاري تحميل الحالة المحلية…" : null}
-      </p>
+      {editable ? (
+        <div className="flex flex-wrap gap-2 rounded-xl border bg-muted/30 p-3">
+          <p className="w-full text-[11px] text-muted-foreground">
+            وسم جماعي للمعروض ({filtered.length}):
+          </p>
+          <Button type="button" size="sm" className="cursor-pointer" onClick={() => bulkMark("Implemented")}>
+            مطبّق
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="cursor-pointer"
+            onClick={() => bulkMark("Not Implemented")}
+          >
+            غير مطبّق
+          </Button>
+          <Button type="button" size="sm" variant="outline" className="cursor-pointer" onClick={() => bulkMark("N/A")}>
+            غير منطبق
+          </Button>
+        </div>
+      ) : null}
       <div className="space-y-6">
         {groups.map((g) => (
           <section key={g.subId} className="rounded-2xl border bg-card p-4 shadow-sm">
@@ -154,11 +148,12 @@ export function AuditBoard({
             <ul className="space-y-2">
               {g.items.map((c) => {
                 const open = openId === c.id;
-                const status = map[c.id] ?? "Pending";
+                const status = normalizeStatus(map[c.id]);
                 const w = clWeight(c.cl);
                 const earned = earnedPoints(status, c.cl);
                 const pct = controlPercent(status, c.cl);
                 const share = controlShareOfTotal(c.cl);
+                const review = pkg?.controlReviews[c.id];
                 return (
                   <li key={c.id} className="rounded-xl border border-border/80 bg-background/60">
                     <button
@@ -183,7 +178,7 @@ export function AuditBoard({
                             {statusLabel[status]}
                           </span>
                           <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary tabular">
-                            {earned}/{w} · {pct}% · حصة {share}%
+                            {earned}/{w} · {pct}%
                           </span>
                         </span>
                         <span className="mt-1 block text-sm leading-7">{c.requirement}</span>
@@ -198,16 +193,11 @@ export function AuditBoard({
                     {open ? (
                       <div className="space-y-4 border-t px-3 py-4">
                         {c.bullets.length ? (
-                          <div>
-                            <p className="mb-1 text-xs font-medium text-muted-foreground">
-                              تفاصيل المتطلب
-                            </p>
-                            <ul className="list-disc space-y-1 pr-5 text-sm leading-7">
-                              {c.bullets.map((b) => (
-                                <li key={b}>{b}</li>
-                              ))}
-                            </ul>
-                          </div>
+                          <ul className="list-disc space-y-1 pr-5 text-sm leading-7">
+                            {c.bullets.map((b) => (
+                              <li key={b}>{b}</li>
+                            ))}
+                          </ul>
                         ) : null}
                         <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
                           <p className="text-xs font-medium text-primary">طرق الحل المقترحة</p>
@@ -216,25 +206,9 @@ export function AuditBoard({
                               <li key={h}>{h}</li>
                             ))}
                           </ol>
-                          <p className="mt-3 text-xs font-medium text-primary">أدلة مقترحة</p>
-                          <ul className="mt-1 flex flex-wrap gap-1.5">
-                            {c.solution.evidenceAr.map((e) => (
-                              <li
-                                key={e}
-                                className="rounded-full border bg-card px-2.5 py-0.5 text-[11px]"
-                              >
-                                {e}
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="mt-3 text-xs text-muted-foreground">
-                            المالك المقترح: {c.solution.ownerAr} · {c.solution.priorityAr}
-                          </p>
                         </div>
                         <div>
-                          <p className="mb-2 text-xs font-medium">
-                            حالة الضابط — تُحدَّث النسبة فوراً حسب وزن {c.cl}
-                          </p>
+                          <p className="mb-2 text-xs font-medium">حالة الضابط (ثلاث فقط)</p>
                           <div className="flex flex-wrap gap-2">
                             {statuses.map((s) => (
                               <Button
@@ -243,18 +217,29 @@ export function AuditBoard({
                                 size="sm"
                                 variant={status === s ? "default" : "outline"}
                                 className="cursor-pointer"
+                                disabled={!editable}
                                 onClick={() => setStatus(c.id, s)}
                               >
                                 {statusLabel[s]}
                               </Button>
                             ))}
                           </div>
-                          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
-                            مطبّق أو غير منطبق = {w} نقطة · غير مطبّق أو معلّق = 0 · حصة هذا الضابط من
-                            الكلي ≈ {share}%
+                          <p className="mt-2 text-[11px] text-muted-foreground">
+                            حصة الضابط ≈ {share}% من الكلي
                           </p>
                         </div>
                         <EvidenceUploader controlId={c.id} />
+                        {review && (review.note || review.nextSteps) ? (
+                          <div className="rounded-xl border border-teal-200 bg-teal-50/80 p-3 text-sm">
+                            <p className="text-xs font-medium text-teal-900">ملاحظة المدقق</p>
+                            {review.note ? <p className="mt-1 leading-7">{review.note}</p> : null}
+                            {review.nextSteps ? (
+                              <p className="mt-2 text-xs text-teal-800">
+                                خطوات تالية: {review.nextSteps}
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </li>

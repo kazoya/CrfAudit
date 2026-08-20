@@ -1,11 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 
-const steps = ["اقتراح الحل", "مراجعة المدقق", "اعتماد CISO", "توثيق الأدلة"];
+const steps = ["وسم + أدلة", "أرسل للمدقق", "ملاحظات وCAPA", "اعتماد أو إعادة"];
 
 export function HumanInTheLoop({ note }: { note?: string }) {
   return (
     <div className="rounded-xl border bg-card p-4 shadow-sm">
-      <p className="mb-3 text-sm font-medium">حالة الامتثال تُعتمد بشرياً</p>
+      <p className="mb-3 text-sm font-medium">دورة بشرية: معدّ ثم مدقق</p>
       <ol className="flex flex-wrap items-center gap-2 text-sm">
         {steps.map((step, index) => (
           <li key={step} className="flex items-center gap-2">
@@ -18,7 +18,7 @@ export function HumanInTheLoop({ note }: { note?: string }) {
       </ol>
       <p className="mt-3 text-xs leading-6 text-muted-foreground">
         {note ??
-          "المنصة تقترح طرق حل وأدلة لكل ضابط CRF، لكن وسم Implemented لا يُعتبر شهادة امتثال رسمية إلا بعد اعتماد المدقق أو CISO ومراجعة الأدلة."}
+          "المعدّ يحدد مطبّق / غير مطبّق / غير منطبق ويرفع الأدلة. المدقق يراجع ويكتب ملاحظات وخطوات تالية ثم يعتمد أو يطلب تعديلاً."}
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
 import { HonestyNote } from "@/components/shared/demo-badge";
 import { LiveScoreBar } from "@/components/audit/live-score-bar";
+import { SubmitToAuditorBar } from "@/components/audit/submit-to-auditor";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CL_WEIGHTS, domainScores, scoreAudit } from "@/lib/crf";
@@ -19,7 +20,7 @@ export default function ResultsPage() {
       <PageHeader
         eyebrow="Audit Result"
         title="نتيجة الامتثال الموزّعة"
-        description="نسبة على كل ضابط حسب وزن CL 1/2/3 — تُعاد حسابها بعد كل عملية وسم."
+        description="ثلاث حالات فقط · نسبة موزّعة حسب وزن CL · ثم إرسال للمدقق."
         actions={
           <Button type="button" variant="outline" className="cursor-pointer" onClick={reset}>
             إعادة التعيين
@@ -27,16 +28,16 @@ export default function ResultsPage() {
         }
       />
       <LiveScoreBar map={map} ready={ready} />
+      <SubmitToAuditorBar />
       <HonestyNote>
         {!ready
           ? "جاري قراءة الحالة…"
-          : `تدقيق الصيغة: ${score.formulaAr}. المقام يشمل كل الضوابط (${score.maxPoints} نقطة)، وليس فقط ما طُبّق.`}
+          : `تدقيق الصيغة: ${score.formulaAr}. مطبّق أو N/A = نقاط كاملة · غير مطبّق = صفر.`}
       </HonestyNote>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Implemented" value={score.implemented} />
         <Stat label="Not Implemented" value={score.notImplemented} />
         <Stat label="N/A" value={score.na} />
-        <Stat label="Pending" value={score.pending} />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {score.byCl.map((b) => (
@@ -50,7 +51,7 @@ export default function ResultsPage() {
             <Progress value={b.percent} className="mt-3" />
             <p className="mt-2 text-xs text-muted-foreground">
               {b.earnedPoints}/{b.maxPoints} نقطة · مطبّق {b.implemented} · غير مطبّق{" "}
-              {b.notImplemented} · N/A {b.na} · معلّق {b.pending}
+              {b.notImplemented} · N/A {b.na}
             </p>
           </div>
         ))}
@@ -75,7 +76,7 @@ export default function ResultsPage() {
             <Progress value={d.compliance} className="mt-2" />
             <p className="mt-2 text-xs text-muted-foreground">
               {d.earnedPoints}/{d.maxPoints} نقطة · مطبّق {d.implemented} · غير مطبّق{" "}
-              {d.notImplemented} · N/A {d.na} · معلّق {d.pending}
+              {d.notImplemented} · N/A {d.na}
             </p>
           </Link>
         ))}

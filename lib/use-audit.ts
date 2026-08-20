@@ -6,6 +6,7 @@ import {
   type AuditMap,
   type AuditStatus,
   emptyAuditMap,
+  migrateAuditMap,
 } from "@/lib/crf";
 
 export function useAuditResults() {
@@ -16,10 +17,10 @@ export function useAuditResults() {
     try {
       const raw =
         window.localStorage.getItem(AUDIT_STORAGE_KEY) ||
+        window.localStorage.getItem("crf-audit-results-v2") ||
         window.localStorage.getItem("crf-audit-results-v1");
       if (raw) {
-        const parsed = JSON.parse(raw) as AuditMap;
-        setMap({ ...emptyAuditMap(), ...parsed });
+        setMap(migrateAuditMap(JSON.parse(raw) as Record<string, unknown>));
       }
     } catch {
       /* ignore */

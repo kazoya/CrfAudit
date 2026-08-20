@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
-import { AppShell } from "@/components/layout/app-shell";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Providers } from "@/components/providers";
 import { getSiteUrl, siteConfig } from "@/lib/config";
 import "./globals.css";
 
@@ -42,10 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${arabic.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full" suppressHydrationWarning>
-        <TooltipProvider>
-          <AppShell>{children}</AppShell>
-          <Toaster />
-        </TooltipProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
