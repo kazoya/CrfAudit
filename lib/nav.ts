@@ -18,7 +18,8 @@ export const navGroups: NavGroup[] = [
     label: "محرّك التدقيق",
     items: [
       { href: "/audit", label: "استبيان Audit" },
-      { href: "/auditor", label: "مساحة المدقق" },
+      { href: "/package", label: "الحزمة والمثال الحي" },
+      { href: "/auditor", label: "وكيل التدقيق" },
       { href: "/company", label: "بيانات الشركة" },
       { href: "/evidence", label: "رفع الأدلة والصيغ" },
       { href: "/scoring", label: "آلية النسبة CL" },
@@ -64,6 +65,7 @@ export function findNavLabel(pathname: string): string {
     if (match) return match.label;
   }
   if (pathname.startsWith("/audit/")) return "ضوابط المجال";
-  if (pathname.startsWith("/auditor")) return "مساحة المدقق";
+  if (pathname.startsWith("/auditor")) return "وكيل التدقيق";
+  if (pathname.startsWith("/package")) return "الحزمة والمثال الحي";
   return "المنصة";
 }

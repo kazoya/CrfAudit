@@ -37,6 +37,7 @@ type ReviewCtx = {
   auditorRequestChanges: () => void;
   auditorApprove: () => void;
   resetReview: (map: AuditMap) => void;
+  replacePackage: (next: ReviewPackage) => void;
 };
 
 const Ctx = createContext<ReviewCtx | null>(null);
@@ -61,6 +62,13 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
     setPkg(next);
     saveReviewPackage(next);
   }, []);
+
+  const replacePackage = useCallback(
+    (next: ReviewPackage) => {
+      persist(next);
+    },
+    [persist],
+  );
 
   const ensureDraft = useCallback(
     (map: AuditMap) => {
@@ -132,6 +140,7 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
       auditorRequestChanges,
       auditorApprove,
       resetReview,
+      replacePackage,
     }),
     [
       role,
@@ -145,6 +154,7 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
       auditorRequestChanges,
       auditorApprove,
       resetReview,
+      replacePackage,
     ],
   );
 

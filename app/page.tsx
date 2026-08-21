@@ -3,8 +3,8 @@ import {
   ArrowLeft,
   ClipboardCheck,
   FileCheck2,
+  Package,
   Shield,
-  Sparkles,
 } from "lucide-react";
 import { HonestyNote } from "@/components/shared/demo-badge";
 import { Button } from "@/components/ui/button";
@@ -14,16 +14,16 @@ import { siteConfig } from "@/lib/config";
 
 const pillars = [
   {
-    title: "كل ضابط Audit",
-    text: `${crfData.meta.controlCount} ضابطاً من ورقة Audit مع مستوى CL وطرق حل وأدلة مقترحة.`,
+    title: "الشركة ترفع الأدلة",
+    text: "لكل نقطة: مطبّق / غير مطبّق / غير منطبق + ملفات تثبت التغطية.",
   },
   {
-    title: "امتثال يُقاس",
-    text: "Implemented / Not Implemented / N/A — ثم نسبة امتثال للمجال وللمنشأة.",
+    title: "الوكيل يقبل أو يرفض",
+    text: "بعد التقديم يراجع المدقق كل نقطة: هل الدليل يغطيها فعلاً أم لا.",
   },
   {
-    title: "قرار بشري",
-    text: "الاقتراح آلي، والاعتماد للمدقق أو CISO قبل أي ادعاء امتثال رسمي.",
+    title: "نتيجة قابلة للتنزيل",
+    text: "تقرير أوديت HTML/JSON للمراجعة، ثم التعديل وإعادة الرفع لجولة جديدة.",
   },
 ];
 
@@ -38,23 +38,22 @@ export default function HomePage() {
           </span>
           <div>
             <p className="text-xs font-medium tracking-[0.2em] text-gold uppercase">
-              {siteConfig.brandLine} · {siteConfig.cityDetailAr}
+              {siteConfig.brandLine} · أوديت بقبول أدلة
             </p>
             <h1 className="mt-2 font-heading text-[1.65rem] font-bold text-balance sm:text-4xl">
-              CRF Audit — من الاستبيان إلى الأدلة في جلسة واحدة
+              ارفع أدلة تغطية CRF — والمدقق يقرر القبول نقطةً نقطة
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-primary-foreground/85 sm:text-base">
-              منصة تصور مستقلة لمزوّدي خدمات قطاع CST: تعرض ضوابط إطار التنظيم السيبراني، وتقترح
-              طرق حل واقعية لكل بند في ورقة Audit، وتقيس الفجوة قبل أن يتصل مدير الأمن أو الامتثال
-              لبدء برنامج معالجة.
+              المستخدم الأول (الشركة) يحدد الانطباق ويرفع ما يثبت التغطية. بعد التقديم، وكيل التدقيق
+              يقبل أو يرفض كل نقطة، مع ملاحظات وخطوات تالية، ونتيجة أوديت قابلة للتنزيل والتعديل
+              وإعادة الرفع — {crfData.meta.controlCount} ضابطاً عبر {domains.length} مجالات.
             </p>
           </div>
         </div>
-        <p className="mt-6 text-sm font-medium text-gold">إلى عناية {siteConfig.recipient}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg" className="cursor-pointer bg-ochre text-primary hover:bg-gold">
-            <Link href="/audit">
-              افتح استبيان Audit <ArrowLeft />
+            <Link href="/package">
+              المثال الحي والتنزيل <ArrowLeft />
             </Link>
           </Button>
           <Button
@@ -63,7 +62,7 @@ export default function HomePage() {
             variant="outline"
             className="cursor-pointer border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
           >
-            <Link href="/solutions">عرض طرق الحل</Link>
+            <Link href="/audit">استبيان الشركة</Link>
           </Button>
         </div>
       </section>
@@ -79,41 +78,22 @@ export default function HomePage() {
 
       <section className="mx-auto mt-8 max-w-5xl">
         <HonestyNote>
-          المصدر: ملف CRF Audit Form.xlsx (Cover · Company&apos;s Details · Audit · Audit Result).
-          أرقام الامتثال داخل المنصة محلية/تجريبية وليست شهادة رسمية.
+          ادّعاء الشركة ≠ نتيجة الأوديت. النسبة الرسمية بعد قبول المدقق فقط للنقاط المقبولة التغطية.
         </HonestyNote>
       </section>
 
       <section className="mx-auto mt-6 grid max-w-5xl gap-3 md:grid-cols-3">
-        <NextCard
-          href="/domains"
-          icon={Shield}
-          title="ستة مجالات"
-          text={domains.map((d) => d.ar).join(" · ")}
-        />
-        <NextCard
-          href="/audit"
-          icon={ClipboardCheck}
-          title="محرّك التدقيق"
-          text="بحث، فلترة CL، توسيع الضابط، وسم الحالة، وحفظ محلي."
-        />
-        <NextCard
-          href="/dashboard"
-          icon={FileCheck2}
-          title="لوحة الامتثال"
-          text="نسب حسب المجال ونتيجة Audit Result كما في النموذج."
-        />
+        <NextCard href="/package" icon={Package} title="حزمة ومثال حي" text="نزّل JSON، عدّل، ارفع، أعد الدورة." />
+        <NextCard href="/audit" icon={ClipboardCheck} title="أدلة الشركة" text="ثلاث حالات + رفع ملفات لكل ضابط." />
+        <NextCard href="/auditor" icon={Shield} title="قبول / رفض" text="وكيل التدقيق يبتّ في تغطية كل نقطة." />
       </section>
 
       <section className="mx-auto mt-6 max-w-5xl rounded-2xl border bg-card p-5">
-        <Sparkles className="size-4 text-copper" />
-        <h2 className="mt-2 font-heading text-xl font-semibold">
-          لماذا هذه المنصة وليس جدول إكسل فقط؟
-        </h2>
+        <FileCheck2 className="size-4 text-copper" />
+        <h2 className="mt-2 font-heading text-xl font-semibold">دورة قابلة للبيع للمؤسسات</h2>
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
-          الإكسل يخزّن السؤال. المنصة تربط كل ضابط بطريقة حل، مالك، وأدلة — ثم تُظهر الفجوة لمدير
-          المبيعات الأمنية/الامتثال ليغلق مكالمة اكتشاف في نفس اليوم. التنفيذ يبقى بشرياً؛ الأتمتة
-          تسرّع الاكتشاف لا الشهادة.
+          مثال حي للتنزيل → تخصيص للشركة → تقديم → مراجعة وقبول أدلة → تقرير نتيجة → تعديل المرفوض →
+          إعادة الرفع. هذا هو مسار الأوديت التشغيلي، لا مجرد نسبة جماعية.
         </p>
       </section>
     </div>
